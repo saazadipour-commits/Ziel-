@@ -8,26 +8,34 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <!-- پس‌زمینه لوکس -->
+    <!-- صفحه ورودی لاکچری (10 ثانیه) -->
+    <div id="intro-overlay">
+        <div class="intro-content">
+            <h1 class="intro-title">Mein Ultimatives Ziel</h1>
+            <h2 class="intro-subtitle">Der reichste Mann der Welt.<br>Der beste Herzchirurg der Welt.</h2>
+            <div class="intro-line"></div>
+        </div>
+    </div>
+
+    <!-- پس‌زمینه -->
     <div class="background-image"></div>
 
     <header>
         <div class="logo">
-            <h1>Herzchirurg Dr. Sina Azadipour</h1>
-            <p>Managing Director | Azadipour Company</p>
+            <h1>Dr. Sina Azadipour</h1>
+            <p>Herzchirurg | Managing Director</p>
         </div>
         <nav>
             <a href="index.html" class="active">Dashboard</a>
             <a href="schedule.html">Wochenplan</a>
+            <a href="wasted.html">Zeitverlust</a>
         </nav>
     </header>
 
     <main>
-        <!-- بخش اهداف بزرگ شما -->
         <section class="hero glass-panel">
-            <h2 class="ultimate-goal">Mein Ultimatives Ziel</h2>
-            <h3 class="goal-text">Der reichste Mann der Welt.<br>Der beste Herzchirurg der Welt.</h3>
-            <p class="sub-text">Jeden Tag haben Sie 86.400 Sekunden. Jede Sekunde ist 10.000.000 $ wert. Verschwenden Sie keine davon.</p>
+            <h2 class="section-title">Tagesübersicht</h2>
+            <p class="sub-text">Jeden Tag haben Sie 86.400 Sekunden. Jede Sekunde ist 10.000.000 $ wert.</p>
             
             <div class="time-value-container">
                 <div class="time-box glass-inner">
@@ -35,13 +43,12 @@
                     <div id="timeValue" class="value-display">$0</div>
                 </div>
                 <div class="time-box glass-inner">
-                    <h4>Verschwendete Zeit (Wertverlust)</h4>
+                    <h4>Verschwendete Zeit</h4>
                     <div id="wastedValue" class="value-display danger">$0</div>
                 </div>
             </div>
         </section>
 
-        <!-- بخش نمودارها -->
         <section class="charts-section">
             <h2 class="section-title">Fortschritt & Analyse</h2>
             <div class="chart-grid">
