@@ -188,3 +188,30 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
     main { padding: 20px; }
     .intro-subtitle { font-size: 2rem; }
 }
+
+/* --- Luxury Scrollbar for Long Task Lists --- */
+.day-card {
+    max-height: 650px; /* حداکثر ارتفاع کارت */
+    overflow-y: auto; /* فعال کردن اسکرول عمودی */
+    display: flex;
+    flex-direction: column;
+}
+
+/* استایل دادن به اسکرول بار برای اینکه لاکچری باشد */
+.day-card::-webkit-scrollbar {
+    width: 6px;
+}
+
+.day-card::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+}
+
+.day-card::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+.day-card::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
