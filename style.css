@@ -1,0 +1,186 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+:root {
+    --black: #000000;
+    --white: #ffffff;
+    --gray: #333333;
+    --light-gray: #888888;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: var(--black);
+    color: var(--white);
+    line-height: 1.6;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30px 50px;
+    border-bottom: 1px solid var(--gray);
+}
+
+.logo h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.logo p {
+    font-size: 0.8rem;
+    color: var(--light-gray);
+    letter-spacing: 2px;
+}
+
+nav a {
+    color: var(--white);
+    text-decoration: none;
+    margin-left: 30px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: color 0.3s;
+}
+
+nav a:hover, nav a.active {
+    color: var(--light-gray);
+    border-bottom: 1px solid var(--white);
+    padding-bottom: 5px;
+}
+
+main {
+    padding: 50px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.hero h2 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    font-weight: 300;
+}
+
+.hero p {
+    color: var(--light-gray);
+    font-size: 1.1rem;
+    margin-bottom: 40px;
+}
+
+.time-value-container {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+}
+
+.time-box {
+    border: 1px solid var(--gray);
+    padding: 30px;
+    border-radius: 10px;
+    width: 350px;
+    background: linear-gradient(145deg, #0a0a0a, #000000);
+}
+
+.time-box h3 {
+    font-size: 1rem;
+    color: var(--light-gray);
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.value-display {
+    font-size: 2.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.value-display.danger {
+    color: var(--white);
+    text-decoration: line-through;
+    text-decoration-color: var(--light-gray);
+}
+
+.charts-section {
+    margin-top: 60px;
+}
+
+.charts-section h2 {
+    font-size: 1.8rem;
+    margin-bottom: 30px;
+    border-bottom: 1px solid var(--gray);
+    padding-bottom: 10px;
+}
+
+.chart-container {
+    background: #050505;
+    border: 1px solid var(--gray);
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+/* Schedule Grid */
+.schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.day-card {
+    border: 1px solid var(--gray);
+    border-radius: 10px;
+    padding: 20px;
+    background: #050505;
+}
+
+.day-card h3 {
+    border-bottom: 1px solid var(--gray);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.task-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--gray);
+    font-size: 0.9rem;
+}
+
+.task-item:last-child {
+    border-bottom: none;
+}
+
+.task-time {
+    color: var(--light-gray);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .time-value-container {
+        flex-direction: column;
+        align-items: center;
+    }
+    header {
+        flex-direction: column;
+        gap: 20px;
+    }
+}
