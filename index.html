@@ -8,6 +8,9 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
+    <!-- پس‌زمینه لوکس -->
+    <div class="background-image"></div>
+
     <header>
         <div class="logo">
             <h1>Herzchirurg Dr. Sina Azadipour</h1>
@@ -20,29 +23,34 @@
     </header>
 
     <main>
-        <section class="hero">
-            <h2>Zeit ist das wertvollste Gut.</h2>
-            <p>Jeden Tag haben Sie 86.400 Sekunden. Jede Sekunde ist 10.000.000 $ wert.</p>
+        <!-- بخش اهداف بزرگ شما -->
+        <section class="hero glass-panel">
+            <h2 class="ultimate-goal">Mein Ultimatives Ziel</h2>
+            <h3 class="goal-text">Der reichste Mann der Welt.<br>Der beste Herzchirurg der Welt.</h3>
+            <p class="sub-text">Jeden Tag haben Sie 86.400 Sekunden. Jede Sekunde ist 10.000.000 $ wert. Verschwenden Sie keine davon.</p>
             
             <div class="time-value-container">
-                <div class="time-box">
-                    <h3>Verbleibender Wert (Heute)</h3>
+                <div class="time-box glass-inner">
+                    <h4>Verbleibender Wert (Heute)</h4>
                     <div id="timeValue" class="value-display">$0</div>
                 </div>
-                <div class="time-box">
-                    <h3>Verschwendete Zeit (Wertverlust)</h3>
+                <div class="time-box glass-inner">
+                    <h4>Verschwendete Zeit (Wertverlust)</h4>
                     <div id="wastedValue" class="value-display danger">$0</div>
                 </div>
             </div>
         </section>
 
+        <!-- بخش نمودارها -->
         <section class="charts-section">
-            <h2>Fortschritt & Analyse</h2>
-            <div class="chart-container">
-                <canvas id="dailyChart"></canvas>
-            </div>
-            <div class="chart-container">
-                <canvas id="weeklyChart"></canvas>
+            <h2 class="section-title">Fortschritt & Analyse</h2>
+            <div class="chart-grid">
+                <div class="chart-container glass-panel">
+                    <canvas id="dailyChart"></canvas>
+                </div>
+                <div class="chart-container glass-panel">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
             </div>
         </section>
     </main>
