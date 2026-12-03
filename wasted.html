@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeitverlust | Dr. Sina Azadipour</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-image"></div>
+
+    <header>
+        <div class="logo">
+            <h1>Dr. Sina Azadipour</h1>
+            <p>Herzchirurg | Managing Director</p>
+        </div>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="schedule.html">Wochenplan</a>
+            <a href="wasted.html" class="active">Zeitverlust</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero glass-panel">
+            <h2 class="section-title">Zeitverlust Analyse</h2>
+            <p class="sub-text">Hier sehen Sie den finanziellen Schaden durch unproduktive Zeit.</p>
+            
+            <div class="time-value-container">
+                <div class="time-box glass-inner">
+                    <h4>Monatlicher Wertverlust</h4>
+                    <div id="monthlyWasted" class="value-display danger">$0</div>
+                </div>
+            </div>
+            
+            <div class="wasted-log glass-inner">
+                <h3>Letzte Verluste</h3>
+                <ul id="wastedList">
+                    <!-- Wird per JS geladen -->
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
