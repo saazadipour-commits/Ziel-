@@ -215,3 +215,186 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
 .day-card::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.5);
 }
+
+/* =========================================
+   LUXURY CALENDAR & LAMBORGHINI THEME
+   ========================================= */
+
+/* Lamborghini Background Override */
+.bg-lambo {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: url('https://images.unsplash.com/photo-1614200187524-dc4b892acf16?q=80&w=2500&auto=format&fit=crop') no-repeat center center/cover;
+    filter: grayscale(100%) contrast(130%) brightness(15%); 
+    z-index: -1;
+}
+
+/* Circular Progress Ring (Glassmorphism) */
+.circular-widget-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.circular-progress {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(15, 15, 15, 0.6);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(212, 175, 55, 0.3); /* Gold border */
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.1), inset 0 0 20px rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.circular-progress svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.circular-progress circle {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+}
+
+.circular-progress .bg-circle { stroke: rgba(255, 255, 255, 0.05); }
+.circular-progress .progress-circle {
+    stroke: #d4af37; /* Gold */
+    stroke-dasharray: 565.48; /* 2 * pi * r (r=90) */
+    stroke-dashoffset: 565.48;
+    transition: stroke-dashoffset 1s ease-in-out;
+    filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.5));
+}
+
+.progress-text {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: #ffffff;
+    font-weight: 700;
+    text-shadow: 0 0 15px rgba(255,255,255,0.3);
+}
+
+.progress-label {
+    position: absolute;
+    bottom: 40px;
+    font-size: 0.75rem;
+    color: #d4af37;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+/* FullCalendar Luxury Overrides */
+#calendar {
+    background: rgba(10, 10, 10, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 30px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.fc {
+    --fc-border-color: rgba(255, 255, 255, 0.08);
+    --fc-daygrid-event-dot-width: 10px;
+    --fc-today-bg-color: rgba(212, 175, 55, 0.05);
+    font-family: 'Montserrat', sans-serif;
+}
+
+.fc-theme-standard td, .fc-theme-standard th {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.fc-col-header-cell-cushion {
+    color: #d4af37;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.8rem;
+    padding: 15px 0;
+    text-decoration: none !important;
+}
+
+.fc-daygrid-day-number {
+    color: #ffffff;
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    padding: 10px !important;
+    text-decoration: none !important;
+    transition: 0.3s;
+}
+
+.fc-daygrid-day:hover .fc-daygrid-day-number {
+    color: #d4af37;
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+}
+
+.fc-toolbar-title {
+    font-family: 'Cinzel', serif;
+    color: #ffffff;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+}
+
+.fc-button-primary {
+    background-color: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    border-radius: 20px !important;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    transition: 0.3s;
+}
+
+.fc-button-primary:hover {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: 0 0 15px rgba(255,255,255,0.4);
+}
+
+.fc-button-active {
+    background-color: rgba(212, 175, 55, 0.2) !important;
+    border-color: #d4af37 !important;
+    color: #d4af37 !important;
+}
+
+/* Event Styling */
+.fc-event {
+    border-radius: 6px;
+    padding: 3px 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 4px;
+    border: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    backdrop-filter: blur(5px);
+}
+
+/* Modal Styling */
+.modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    z-index: 1000;
+    display: flex; justify-content: center; align-items: center;
+}
+.modal-content {
+    width: 400px; max-width: 90%;
+    padding: 40px;
+    position: relative;
+    background: rgba(15, 15, 15, 0.9);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+}
+.close-modal {
+    position: absolute; top: 15px; right: 20px;
+    font-size: 1.5rem; color: #888; cursor: pointer; transition: 0.3s;
+}
+.close-modal:hover { color: #ff4444; }
