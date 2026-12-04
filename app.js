@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const secondsRemaining = SECONDS_PER_DAY - secondsPassed;
 
         const currentValue = secondsRemaining * VALUE_PER_SECOND;
-        const wastedSeconds = Math.floor(secondsPassed * 0.2); // 20% assumed wasted
+        const wastedSeconds = Math.floor(secondsPassed * 0.2);
         const wastedValue = wastedSeconds * VALUE_PER_SECOND;
 
         const formatCurrency = (val) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val);
@@ -60,283 +60,410 @@ document.addEventListener("DOMContentLoaded", () => {
         return dates;
     }
 
-    // --- 4. COMPLETE Schedule Data (All 12 Weeks - Detailed) ---
+    // Helper function to generate the standard daily routine structure
+    // This ensures consistency across all days and weeks
+    const generateDaySchedule = (morningTasks, afternoonTasks) => {
+        const routine = [];
+        // Morning Routine
+        routine.push({ time: "05:30", task: "Aufstehen / Zimmer aufräumen" });
+        routine.push({ time: "05:40", task: "Frühstück" });
+        routine.push({ time: "05:50", task: "Sport (Morgenroutine)" });
+        routine.push({ time: "06:00", task: "Der Wortschatz und Leiter" });
+        
+        // Insert specific morning tasks (07:00 - 13:00)
+        morningTasks.forEach((t, i) => {
+            const hour = 7 + i;
+            routine.push({ time: `${hour.toString().padStart(2, '0')}:00`, task: t });
+        });
+
+        // Lunch & Reset Routine
+        routine.push({ time: "13:00", task: "Mittagessen" });
+        routine.push({ time: "13:10", task: "Musik (Entspannung)" });
+        routine.push({ time: "13:20", task: "Sport (Aktivierung)" });
+
+        // Insert specific afternoon tasks (13:30 - 18:00)
+        let currentHour = 13;
+        let currentMin = 30;
+        afternoonTasks.forEach((t) => {
+            routine.push({ time: `${currentHour.toString().padStart(2, '0')}:${currentMin.toString().padStart(2, '0')}`, task: t });
+            // Increment time by 1 hour for each task (approximate)
+            currentHour += 1;
+            if(currentHour > 18) currentHour = 18; // Cap at 18:00
+        });
+
+        // Evening Routine
+        routine.push({ time: "18:00", task: "Abendessen" });
+        routine.push({ time: "18:10", task: "Musik" });
+        routine.push({ time: "18:20", task: "Sport" });
+        routine.push({ time: "18:30", task: "Arbeit an der Azadipour Company" });
+        routine.push({ time: "20:00", task: "Deutsch Review (Sprache intensivieren)" });
+        routine.push({ time: "22:00", task: "Feierabend / Schlafen" });
+
+        return routine;
+    };
+
+    // --- 4. COMPLETE Schedule Data (All 12 Weeks) ---
+    // Mapped to the new 05:30 - 22:00 schedule
     const defaultScheduleData = {
         "1": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Das Buch B2 Lektion 1" }, { time: "06:00", task: "Das Buch B2 Lektion 2" }, { time: "07:00", task: "Das Buch B2 Lektion 3" }, { time: "08:00", task: "Das Buch B2 Lektion 4" }, { time: "09:00", task: "Teil Lesen C1" }, { time: "10:00", task: "Teil Lesen C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "16:00", task: "Überblick Buch mit Test R" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Das Buch B2 Lektion 5" }, { time: "06:00", task: "Das Buch B2 Lektion 6" }, { time: "07:00", task: "Das Buch B2 Lektion 7" }, { time: "08:00", task: "Das Buch B2 Lektion 8" }, { time: "09:00", task: "Teil Hören C1" }, { time: "10:00", task: "Teil Hören C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "16:00", task: "Überblick Buch mit Test R" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Das Buch B2 Lektion 9" }, { time: "06:00", task: "Das Buch B2 Lektion 10" }, { time: "07:00", task: "Das Buch B2 Lektion 11" }, { time: "08:00", task: "Das Buch B2 Lektion 12" }, { time: "09:00", task: "Teil Schreiben C1" }, { time: "10:00", task: "Teil Schreiben C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "16:00", task: "Überblick Buch mit Test R" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Das Buch B2 Lektion 1" }, { time: "06:00", task: "Das Buch B2 Lektion 2" }, { time: "07:00", task: "Das Buch B2 Lektion 3" }, { time: "08:00", task: "Das Buch B2 Lektion 4" }, { time: "09:00", task: "Teil Sprechen C1" }, { time: "10:00", task: "Teil Sprechen C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "16:00", task: "Überblick Buch mit Test R" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Das Buch B2 Lektion 5" }, { time: "06:00", task: "Das Buch B2 Lektion 6" }, { time: "07:00", task: "Das Buch B2 Lektion 7" }, { time: "08:00", task: "Das Buch B2 Lektion 8" }, { time: "09:00", task: "Teil Sprechen C1" }, { time: "10:00", task: "Teil Sprechen C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "16:00", task: "Überblick Buch mit Test R" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Das Buch B2 Lektion 9" }, { time: "06:00", task: "Das Buch B2 Lektion 10" }, { time: "07:00", task: "Das Buch B2 Lektion 11" }, { time: "08:00", task: "Das Buch B2 Lektion 12" }, { time: "09:00", task: "Teil Schreiben C1" }, { time: "10:00", task: "Teil Schreiben C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "16:00", task: "Überblick Buch mit Test R" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Deutscher Film / Vorbereitung C1 Prüfung" }, { time: "06:00", task: "Deutscher Film" }, { time: "07:00", task: "Deutscher Film" }, { time: "08:00", task: "Forschen über Studienkollege M Kurs" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Das Buch B2 Lektion 1", "Das Buch B2 Lektion 2", "Das Buch B2 Lektion 3", "Das Buch B2 Lektion 4", "Teil Lesen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch (Schreiben)"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Das Buch B2 Lektion 5", "Das Buch B2 Lektion 6", "Das Buch B2 Lektion 7", "Das Buch B2 Lektion 8", "Teil Hören C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch (Lesen)"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Das Buch B2 Lektion 9", "Das Buch B2 Lektion 10", "Das Buch B2 Lektion 11", "Das Buch B2 Lektion 12", "Teil Schreiben C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch (Hören)"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Das Buch B2 Lektion 1", "Das Buch B2 Lektion 2", "Das Buch B2 Lektion 3", "Das Buch B2 Lektion 4", "Teil Sprechen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch (Sprechen)"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Das Buch B2 Lektion 5", "Das Buch B2 Lektion 6", "Das Buch B2 Lektion 7", "Das Buch B2 Lektion 8", "Teil Sprechen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch (Grammatik)"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Das Buch B2 Lektion 9", "Das Buch B2 Lektion 10", "Das Buch B2 Lektion 11", "Das Buch B2 Lektion 12", "Teil Schreiben C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch (Wortschatz)"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Deutscher Film (C1 Vorbereitung)", "Deutscher Film", "Deutscher Film", "Forschen über Studienkollege", "Gemüse und Obst", "Überblick Buch mit Test R"],
+                ["Sport", "Deutscher Film", "Deutsch Review", "Wochenplanung"]
+            )
         },
         "2": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Das Buch C1 Lektion 1" }, { time: "06:00", task: "Das Buch C1 Lektion 1" }, { time: "07:00", task: "Das Buch C1 Lektion 1" }, { time: "08:00", task: "Das Buch C1 Lektion 1" }, { time: "09:00", task: "Teil Lesen C1" }, { time: "10:00", task: "Teil Lesen C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Das Buch C1 Lektion 1" }, { time: "06:00", task: "Das Buch C1 Lektion 1" }, { time: "07:00", task: "Das Buch C1 Lektion 1" }, { time: "08:00", task: "Das Buch C1 Lektion 1" }, { time: "09:00", task: "Teil Hören C1" }, { time: "10:00", task: "Teil Hören C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "13:00", task: "Sport" }, { time: "14:00", task: "Überblick Buch mit Test R" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Das Buch C1 Lektion 1" }, { time: "05:00", task: "Das Buch C1 Lektion 1" }, { time: "06:00", task: "Das Buch C1 Lektion 1" }, { time: "07:00", task: "Das Buch C1 Lektion 1" }, { time: "08:00", task: "Das Buch C1 Lektion 1" }, { time: "09:00", task: "Teil Schreiben C1" }, { time: "10:00", task: "Teil Schreiben C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "13:00", task: "Sport" }, { time: "14:00", task: "Überblick Buch mit Test R" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Das Buch C1 Lektion 1" }, { time: "05:00", task: "Das Buch C1 Lektion 1" }, { time: "06:00", task: "Das Buch C1 Lektion 1" }, { time: "07:00", task: "Das Buch C1 Lektion 1" }, { time: "08:00", task: "Das Buch C1 Lektion 1" }, { time: "09:00", task: "Teil Sprechen C1" }, { time: "10:00", task: "Teil Sprechen C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "13:00", task: "Sport" }, { time: "14:00", task: "Überblick Buch mit Test R" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Buch Uni Sicher" }, { time: "06:00", task: "Buch Uni Sicher" }, { time: "07:00", task: "Buch Uni Sicher" }, { time: "08:00", task: "Buch Uni Sicher" }, { time: "09:00", task: "Buch Uni Sicher" }, { time: "10:00", task: "Teil Sprechen C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Buch Uni Sicher" }, { time: "06:00", task: "Buch Uni Sicher" }, { time: "07:00", task: "Buch Uni Sicher" }, { time: "08:00", task: "Buch Uni Sicher" }, { time: "09:00", task: "Buch Uni Sicher" }, { time: "10:00", task: "Teil Schreiben C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "13:00", task: "Sport" }, { time: "14:00", task: "Überblick Buch mit Test R" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Deutsche Film / Vorbereitung C1 Prüfung" }, { time: "06:00", task: "Deutsche Film" }, { time: "07:00", task: "Deutsche Film" }, { time: "08:00", task: "Forschen über Studienkollege M Kurs" }, { time: "09:00", task: "Forschen über Studienkollege M Kurs" }, { time: "10:00", task: "Forschen über Studienkollege M Kurs" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "13:00", task: "Sport" }, { time: "14:00", task: "Deutsche Film" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Das Buch C1 Lektion 1", "Das Buch C1 Lektion 1", "Das Buch C1 Lektion 1", "Teil Lesen C1", "Teil Lesen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Das Buch C1 Lektion 1", "Das Buch C1 Lektion 1", "Das Buch C1 Lektion 1", "Teil Hören C1", "Teil Hören C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Das Buch C1 Lektion 1", "Das Buch C1 Lektion 1", "Das Buch C1 Lektion 1", "Teil Schreiben C1", "Teil Schreiben C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Das Buch C1 Lektion 1", "Das Buch C1 Lektion 1", "Das Buch C1 Lektion 1", "Teil Sprechen C1", "Teil Sprechen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Teil Sprechen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Teil Schreiben C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Deutscher Film", "Deutscher Film", "Forschen über Studienkollege", "Forschen über Studienkollege", "Gemüse und Obst", "Überblick Buch mit Test R"],
+                ["Sport", "Deutscher Film", "Deutsch Review", "Wochenplanung"]
+            )
         },
         "3": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Buch Uni Sicher" }, { time: "06:00", task: "Buch Uni Sicher" }, { time: "07:00", task: "Buch Uni Sicher" }, { time: "08:00", task: "Buch Uni Sicher" }, { time: "09:00", task: "Buch Uni Sicher" }, { time: "10:00", task: "Teil Lesen C1" }, { time: "11:00", task: "Teil Lesen C1" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Buch Uni Sicher" }, { time: "06:00", task: "Buch Uni Sicher" }, { time: "07:00", task: "Buch Uni Sicher" }, { time: "08:00", task: "Buch Uni Sicher" }, { time: "09:00", task: "Buch Uni Sicher" }, { time: "10:00", task: "Teil Hören C1" }, { time: "11:00", task: "Teil Hören C1" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Buch Uni Sicher" }, { time: "06:00", task: "Buch Uni Sicher" }, { time: "07:00", task: "Buch Uni Sicher" }, { time: "08:00", task: "Buch Uni Sicher" }, { time: "09:00", task: "Buch Uni Sicher" }, { time: "10:00", task: "Teil Schreiben C1" }, { time: "11:00", task: "Teil Schreiben C1" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Buch Uni Sicher" }, { time: "06:00", task: "Buch Uni Sicher" }, { time: "07:00", task: "Buch Uni Sicher" }, { time: "08:00", task: "Buch Uni Sicher" }, { time: "09:00", task: "Buch Uni Sicher" }, { time: "10:00", task: "Teil Sprechen C1" }, { time: "11:00", task: "Teil Sprechen C1" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Buch Uni Sicher" }, { time: "06:00", task: "Buch Uni Sicher" }, { time: "07:00", task: "Buch Uni Sicher" }, { time: "08:00", task: "Buch Uni Sicher" }, { time: "09:00", task: "Buch Uni Sicher" }, { time: "10:00", task: "Teil Sprechen C1" }, { time: "11:00", task: "Teil Sprechen C1" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Buch Uni Sicher" }, { time: "06:00", task: "Buch Uni Sicher" }, { time: "07:00", task: "Buch Uni Sicher" }, { time: "08:00", task: "Buch Uni Sicher" }, { time: "09:00", task: "Buch Uni Sicher" }, { time: "10:00", task: "Teil Schreiben C1" }, { time: "11:00", task: "Teil Schreiben C1" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Deutsche Filme / Vorbereitung C1 Prüfung" }, { time: "06:00", task: "Deutsche Filme" }, { time: "07:00", task: "Deutsche Filme" }, { time: "08:00", task: "Forschen über Studienkollege M Kurs" }, { time: "09:00", task: "Forschen über Studienkollege M Kurs" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Musik" }, { time: "13:00", task: "Sport" }, { time: "14:00", task: "Deutsche Filme" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Teil Lesen C1", "Teil Lesen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Teil Hören C1", "Teil Hören C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Teil Schreiben C1", "Teil Schreiben C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Teil Sprechen C1", "Teil Sprechen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Teil Sprechen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Buch Uni Sicher", "Teil Schreiben C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Deutsch"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Deutsche Filme", "Deutsche Filme", "Forschen über Studienkollege", "Forschen über Studienkollege", "Gemüse und Obst", "Überblick Buch mit Test R"],
+                ["Sport", "Deutsche Filme", "Deutsch Review", "Wochenplanung"]
+            )
         },
         "4": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Wortschatz C1 Bammoz / Teil Lesen C1" }, { time: "06:00", task: "Wortschatz C1 Bammoz / Teil Lesen C1" }, { time: "07:00", task: "Zeitung Medizin lesen" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Lesen)" }, { time: "09:00", task: "Prüfung Zertifikat C1 (Hören)" }, { time: "10:00", task: "Prüfung Zertifikat C1 (Schreiben)" }, { time: "11:00", task: "Prüfung Zertifikat C1 (Sprechen)" }, { time: "12:00", task: "Gemüse und Obst / Sprechen Übungen" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "07:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "10:00", task: "Teil Hören C1" }, { time: "11:00", task: "Teil Hören C1" }, { time: "12:00", task: "Gemüse und Obst / Sprechen Übungen" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Planen Schreiben und Business Plan / E-Mail Firma Medikament" }, { time: "05:00", task: "Planen Schreiben und Business Plan" }, { time: "06:00", task: "Planen Schreiben und Business Plan" }, { time: "07:00", task: "Prüfung Zertifikat C1 (Lesen, Hören)" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Schreiben, Sprechen)" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Applay Studienkollege" }, { time: "11:00", task: "Gemüse und Obst / Applay Studienkollege" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "05:00", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "07:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "10:00", task: "Teil Sprechen C1" }, { time: "11:00", task: "Teil Sprechen C1" }, { time: "12:00", task: "Gemüse und Obst / Applay Studienkollege" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Es geht um Zukunft mit GPT sprechen" }, { time: "05:00", task: "Es geht um Zukunft mit GPT sprechen" }, { time: "06:00", task: "Es geht um Zukunft mit GPT sprechen" }, { time: "07:00", task: "Es geht um Zukunft mit GPT sprechen" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Sprechen Übungen" }, { time: "11:00", task: "Gemüse und Obst / Sprechen Übungen" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "05:00", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "07:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "10:00", task: "Teil Hören C1" }, { time: "11:00", task: "Teil Hören C1" }, { time: "12:00", task: "Gemüse und Obst / Applay Studienkollege" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Deutsche Film / Vorbereitung C1 Prüfung" }, { time: "05:00", task: "Deutsche Film" }, { time: "06:00", task: "Deutsche Film" }, { time: "07:00", task: "Forschen über Medikament und Business Plan" }, { time: "08:00", task: "Forschen über Medikament und Business Plan" }, { time: "09:00", task: "Forschen über Medikament und Business Plan" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Deutsche Film" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Wortschatz C1 Bammoz", "Zeitung Medizin lesen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Prüfung Zertifikat C1 (Schreiben)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Sprechen)", "Überblick Buch mit Test R"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Teil Hören C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Sprechen Übungen", "Überblick Buch mit Test R"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Planen Schreiben und Business Plan", "E-Mail Firma Medikament", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Applay Studienkollege", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Schreiben)", "Überblick Buch mit Test R"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Physik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Teil Sprechen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Applay Studienkollege", "Überblick Buch mit Test R"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Es geht um Zukunft mit GPT sprechen", "Es geht um Zukunft mit GPT sprechen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Sprechen Übungen", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Schreiben)", "Überblick Buch mit Test R"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Physik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Teil Hören C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Applay Studienkollege", "Überblick Buch mit Test R"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Deutsche Film / Vorbereitung C1 Prüfung", "Deutsche Film", "Forschen über Medikament", "Forschen über Medikament", "Gemüse und Obst", "Deutsche Film"],
+                ["Sport", "Business Plan Review", "Überblick Buch mit Test R", "Wochenplanung"]
+            )
         },
         "5": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Wortschatz C1 Bammoz / Teil Lesen" }, { time: "06:00", task: "Zeitung Medizin lesen" }, { time: "07:00", task: "Zeitung Medizin lesen" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Lesen, Hören)" }, { time: "09:00", task: "Prüfung Zertifikat C1 (Schreiben, Sprechen)" }, { time: "10:00", task: "Gemüse und Obst / Sprechen Übungen" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "05:00", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "07:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Biologie / Physik FSP" }, { time: "10:00", task: "Teil Hören C1" }, { time: "11:00", task: "Teil Hören C1" }, { time: "12:00", task: "Gemüse und Obst / Sprechen Übungen" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Überblick Buch mit Test R" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Planen Schreiben und Business Plan / E-Mail Firma Medikament" }, { time: "05:00", task: "Planen Schreiben und Business Plan" }, { time: "06:00", task: "Planen Schreiben und Business Plan" }, { time: "07:00", task: "Prüfung Zertifikat Lesen C1" }, { time: "08:00", task: "Prüfung Zertifikat Hören / Schreiben / Sprechen C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "05:00", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "07:00", task: "Vorbereitung Prüfung Biologie / Physik FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "09:00", task: "Teil Sprechen C1" }, { time: "10:00", task: "Teil Sprechen C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Zeitung über Bobatik Herzchirurg" }, { time: "05:00", task: "Zeitung über Bobatik Herzchirurg" }, { time: "06:00", task: "Zeitung über Bobatik Herzchirurg" }, { time: "07:00", task: "Die Prüfung Zertifikat Lesen C1" }, { time: "08:00", task: "Die Prüfung Zertifikat Hören C1" }, { time: "09:00", task: "Die Prüfung Zertifikat Sprechen C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Der Business Plan und Firma kontrollieren" }, { time: "05:00", task: "Teil Sprechen C1" }, { time: "06:00", task: "Teil Sprechen C1" }, { time: "07:00", task: "Gemüse und Obst" }, { time: "08:00", task: "Gemüse und Obst" }, { time: "09:00", task: "Überblick Buch mit Test R" }, { time: "10:00", task: "Musik" }, { time: "11:00", task: "Sport" }, { time: "12:00", task: "Deutsch" }, { time: "13:00", task: "Deutsch" }, { time: "14:00", task: "Deutsch" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Deutsch (Wortschatz und Leiter)" }, { time: "04:00", task: "Business Plan und Artikel Schreiben oder mit anderer Company arbeiten" }, { time: "05:00", task: "Business Plan und Artikel Schreiben" }, { time: "06:00", task: "Business Plan und Artikel Schreiben" }, { time: "07:00", task: "Musik" }, { time: "08:00", task: "Sport (Forschen über Studienkollege M Kurs)" }, { time: "09:00", task: "Forschen über Studienkollege M Kurs" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Deutsche Film" }, { time: "13:00", task: "Deutsche Film" }, { time: "14:00", task: "Überblick Buch mit Test R" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Wortschatz C1 Bammoz", "Zeitung Medizin lesen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Sprechen Übungen", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Schreiben)", "Überblick Buch mit Test R"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Teil Hören C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Sprechen Übungen", "Überblick Buch mit Test R"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Planen Schreiben und Business Plan", "E-Mail Firma Medikament", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Applay Studienkollege", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Schreiben)", "Überblick Buch mit Test R"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Physik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Teil Sprechen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Applay Studienkollege", "Überblick Buch mit Test R"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Zeitung über Bobatik Herzchirurg", "Zeitung über Bobatik Herzchirurg", "Die Prüfung Zertifikat Lesen C1", "Die Prüfung Zertifikat Hören C1", "Die Prüfung Zertifikat Sprechen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Schreiben)", "Überblick Buch mit Test R"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Der Business Plan und Firma kontrollieren", "Teil Sprechen C1", "Teil Sprechen C1", "Gemüse und Obst", "Deutsch", "Deutsch"],
+                ["Musik", "Sport", "Business Update", "Überblick Buch mit Test R"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Business Plan und Artikel Schreiben", "Business Plan und Artikel Schreiben", "Forschen über Studienkollege", "Forschen über Studienkollege", "Gemüse und Obst", "Deutsche Film"],
+                ["Sport", "Deutsche Film", "Überblick Buch mit Test R", "Wochenplanung"]
+            )
         },
         "6": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Wortschatz C1 Bammoz / Teil Lesen" }, { time: "06:00", task: "Zeitungslesen" }, { time: "07:00", task: "Zeitungslesen" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Sport" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R FSP" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "07:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "10:00", task: "Teil Hören C1" }, { time: "11:00", task: "Teil Hören C1" }, { time: "12:00", task: "Gemüse und Obst / Sport" }, { time: "13:00", task: "Gemüse und Obst" }, { time: "14:00", task: "Überblick Buch mit Test R" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Plan schreiben und Artikel schreiben (Teil Schreiben C1)" }, { time: "05:00", task: "Plan schreiben und Artikel schreiben" }, { time: "06:00", task: "Plan schreiben und Artikel schreiben" }, { time: "07:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Sport" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "07:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "09:00", task: "Teil Sprechen C1" }, { time: "10:00", task: "Teil Sprechen C1" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Mit GPT sprechen (Teil Sprechen C1)" }, { time: "05:00", task: "Mit GPT sprechen (Teil Sprechen C1)" }, { time: "06:00", task: "Mit GPT sprechen (Teil Sprechen C1)" }, { time: "07:00", task: "Mit GPT sprechen (Teil Sprechen C1)" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Sport" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "10:00", task: "Teil Hören C1" }, { time: "11:00", task: "Teil Hören C1" }, { time: "12:00", task: "Gemüse und Obst / Sport" }, { time: "13:00", task: "Gemüse und Obst" }, { time: "14:00", task: "Überblick Buch mit Test R" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Während des Hörens Podcast schreiben (Teil Hören C1)" }, { time: "05:00", task: "Während des Hörens Podcast schreiben" }, { time: "06:00", task: "Während des Hörens Podcast schreiben" }, { time: "07:00", task: "Während des Hörens Podcast schreiben" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Deutscher Film" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Wortschatz C1 Bammoz", "Zeitungslesen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Prüfung Zertifikat C1 (Schreiben)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Sprechen)", "Überblick Buch mit Test R FSP"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Teil Hören C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Sprechen Übungen", "Überblick Buch mit Test R"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Plan schreiben und Artikel schreiben (C1)", "Plan schreiben und Artikel schreiben", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Prüfung Zertifikat C1 (Schreiben)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Sprechen)", "Überblick Buch mit Test R"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Teil Sprechen C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Mit GPT sprechen (Teil Sprechen C1)", "Mit GPT sprechen", "Mit GPT sprechen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Schreiben)", "Überblick Buch mit Test R"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Teil Hören C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Während des Hörens Podcast schreiben", "Während des Hörens Podcast schreiben", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst", "Deutscher Film"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Wochenplanung"]
+            )
         },
         "7": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Podcast oder Musik hören und mitschreiben (Teil Hören C1)" }, { time: "07:00", task: "Podcast oder Musik hören und mitschreiben" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Sport" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "10:00", task: "Sprechen mit GPT (Teil Sprechen C1)" }, { time: "11:00", task: "Sprechen mit GPT" }, { time: "12:00", task: "Gemüse und Obst / Sport" }, { time: "13:00", task: "Gemüse und Obst" }, { time: "14:00", task: "Überblick Buch mit Test R" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Podcast oder Musik hören und mitschreiben" }, { time: "05:00", task: "Podcast oder Musik hören und mitschreiben" }, { time: "06:00", task: "Podcast oder Musik hören und mitschreiben" }, { time: "07:00", task: "Prüfung Zertifikat C1" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Sport" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "10:00", task: "Sprechen mit GPT" }, { time: "11:00", task: "Sprechen mit GPT" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Überblick Buch mit Test R" }, { time: "14:00", task: "Musik" }, { time: "15:00", task: "Sport" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Mit GPT sprechen (Teil Sprechen C1)" }, { time: "05:00", task: "Mit GPT sprechen" }, { time: "06:00", task: "Mit GPT sprechen" }, { time: "07:00", task: "Mit GPT sprechen" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Sport" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "10:00", task: "Sprechen mit GPT" }, { time: "11:00", task: "Sprechen mit GPT" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Überblick Buch mit Test R" }, { time: "14:00", task: "Musik" }, { time: "15:00", task: "Sport" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Deutscher Film / Vorbereitung C1 Prüfung" }, { time: "05:00", task: "Deutscher Film" }, { time: "06:00", task: "Deutscher Film" }, { time: "07:00", task: "Forschen über Medikamente" }, { time: "08:00", task: "Forschen über Medikamente" }, { time: "09:00", task: "Forschen über Medikamente" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Podcast oder Musik hören (Teil Hören C1)", "Podcast oder Musik hören", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Prüfung Zertifikat C1 (Schreiben)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Sprechen)", "Überblick Buch mit Test R"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Sprechen mit GPT (C1)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Sprechen mit GPT", "Überblick Buch mit Test R"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Podcast oder Musik hören und mitschreiben", "Podcast oder Musik hören", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Sprechen mit GPT", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Mit GPT sprechen (Teil Sprechen C1)", "Mit GPT sprechen", "Mit GPT sprechen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Schreiben)", "Überblick Buch mit Test R"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Sprechen mit GPT", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Deutscher Film / Vorbereitung C1 Prüfung", "Deutscher Film", "Forschen über Medikamente", "Forschen über Medikamente", "Gemüse und Obst", "Deutscher Film"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Wochenplanung"]
+            )
         },
         "8": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Podcast oder Musik hören und währenddessen mitschreiben (Teil Hören C1)" }, { time: "05:00", task: "Podcast hören und mitschreiben" }, { time: "06:00", task: "Podcast hören und mitschreiben" }, { time: "07:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Analyse" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "10:00", task: "Sprechen mit GPT (Teil Sprechen C1)" }, { time: "11:00", task: "Sprechen mit GPT" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Überblick Buch mit Test R" }, { time: "14:00", task: "Musik" }, { time: "15:00", task: "Sport" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Artikel über robotischen Herzchirurgie schreiben (Teil Schreiben C1)" }, { time: "05:00", task: "Artikel schreiben" }, { time: "06:00", task: "Artikel schreiben" }, { time: "07:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Analyse" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "10:00", task: "Zeitung über Medizin lesen (Teil Lesen C1)" }, { time: "11:00", task: "Zeitung über Medizin lesen" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Überblick Buch mit Test R" }, { time: "14:00", task: "Musik" }, { time: "15:00", task: "Sport" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Mit GPT sprechen (Teil Sprechen C1)" }, { time: "05:00", task: "Mit GPT sprechen" }, { time: "06:00", task: "Mit GPT sprechen" }, { time: "07:00", task: "Mit GPT sprechen" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Analyse" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "10:00", task: "Während des Hörens Podcast schreiben (Teil Hören C1)" }, { time: "11:00", task: "Während des Hörens Podcast schreiben" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Überblick Buch mit Test R" }, { time: "14:00", task: "Musik" }, { time: "15:00", task: "Sport" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Artikel über robotischen Herzchirurgie schreiben" }, { time: "05:00", task: "Artikel schreiben" }, { time: "06:00", task: "Artikel schreiben" }, { time: "07:00", task: "Artikel schreiben" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Deutscher Film" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Podcast hören und mitschreiben (C1)", "Podcast hören", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Prüfung Zertifikat C1 (Schreiben)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Sprechen)", "Überblick Buch mit Test R"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Sprechen mit GPT (C1)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Sprechen mit GPT", "Überblick Buch mit Test R"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Artikel über robotischen Herzchirurgie schreiben", "Artikel schreiben", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Prüfung Zertifikat C1 (Schreiben)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Sprechen)", "Überblick Buch mit Test R"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Zeitung über Medizin lesen", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Mit GPT sprechen (Teil Sprechen C1)", "Mit GPT sprechen", "Mit GPT sprechen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Schreiben)", "Überblick Buch mit Test R"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Während des Hörens Podcast schreiben", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Artikel über robotischen Herzchirurgie", "Artikel schreiben", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Deutscher Film", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Wochenplanung"]
+            )
         },
         "9": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Zeitung und Artikel lesen (Teil Lesen C1)" }, { time: "05:00", task: "Zeitung und Artikel lesen" }, { time: "06:00", task: "Zeitung und Artikel lesen" }, { time: "07:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Sport" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "10:00", task: "Während des Hörens mitschreiben (Teil Hören C1)" }, { time: "11:00", task: "Während des Hörens mitschreiben" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Überblick Buch mit Test R" }, { time: "14:00", task: "Musik" }, { time: "15:00", task: "Sport" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Mit GPT sprechen und Gespräch schauen (Teil Sprechen C1)" }, { time: "05:00", task: "Mit GPT sprechen" }, { time: "06:00", task: "Mit GPT sprechen" }, { time: "07:00", task: "Prüfung Zertifikat C1" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Sport" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "10:00", task: "Artikel über robotische Herzchirurgie schreiben (Teil Schreiben C1)" }, { time: "11:00", task: "Artikel schreiben" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Überblick Buch mit Test R" }, { time: "14:00", task: "Musik" }, { time: "15:00", task: "Sport" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Mit GPT sprechen (Teil Sprechen C1)" }, { time: "05:00", task: "Mit GPT sprechen" }, { time: "06:00", task: "Mit GPT sprechen" }, { time: "07:00", task: "Mit GPT sprechen" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Sport" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:50", task: "Vorbereitung Prüfung Mathematik FSP" }, { time: "06:00", task: "Vorbereitung Prüfung Chemie FSP" }, { time: "08:00", task: "Vorbereitung Prüfung Biologie FSP" }, { time: "09:00", task: "Vorbereitung Prüfung Physik FSP" }, { time: "10:00", task: "Mit GPT sprechen und Gespräch schauen" }, { time: "11:00", task: "Mit GPT sprechen" }, { time: "12:00", task: "Gemüse und Obst" }, { time: "13:00", task: "Überblick Buch mit Test R" }, { time: "14:00", task: "Musik" }, { time: "15:00", task: "Sport" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Deutscher Film / Vorbereitung C1 Prüfung" }, { time: "05:00", task: "Deutscher Film" }, { time: "06:00", task: "Deutscher Film" }, { time: "07:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Zeitung und Artikel lesen (Teil Lesen C1)", "Zeitung und Artikel lesen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Prüfung Zertifikat C1 (Schreiben)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Sprechen)", "Überblick Buch mit Test R"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Während des Hörens mitschreiben", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Mit GPT sprechen und Gespräch schauen (C1)", "Mit GPT sprechen", "Mit GPT sprechen", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Artikel über robotische Herzchirurgie", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Mit GPT sprechen (Teil Sprechen C1)", "Mit GPT sprechen", "Mit GPT sprechen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Schreiben)", "Überblick Buch mit Test R"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Vorbereitung Prüfung Mathematik FSP", "Vorbereitung Prüfung Chemie FSP", "Vorbereitung Prüfung Biologie FSP", "Vorbereitung Prüfung Physik FSP", "Mit GPT sprechen und Gespräch schauen", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Deutscher Film / Vorbereitung C1 Prüfung", "Deutscher Film", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Wochenplanung"]
+            )
         },
         "10": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Zeitung und Artikeln lesen (Teil Lesen C1)" }, { time: "05:00", task: "Zeitung und Artikeln lesen" }, { time: "06:00", task: "Zeitung und Artikeln lesen" }, { time: "07:00", task: "Zeitung und Artikeln lesen" }, { time: "08:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Während des Hörens schreiben (Teil Hören C1)" }, { time: "05:00", task: "Während des Hörens schreiben" }, { time: "06:00", task: "Während des Hörens schreiben" }, { time: "07:00", task: "Während des Hörens schreiben" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Business plan und Artikel schreiben (Teil Schreiben C1)" }, { time: "05:00", task: "Business plan und Artikel schreiben" }, { time: "06:00", task: "Business plan und Artikel schreiben" }, { time: "07:00", task: "Prüfung Zertifikat C1" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Mit GPT sprechen und Gespräch schauen (Teil Sprechen C1)" }, { time: "05:00", task: "Mit GPT sprechen" }, { time: "06:00", task: "Mit GPT sprechen" }, { time: "07:00", task: "Prüfung Zertifikat C1" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Mit GPT sprechen und Gespräch schauen" }, { time: "05:00", task: "Mit GPT sprechen" }, { time: "06:00", task: "Mit GPT sprechen" }, { time: "07:00", task: "Mit GPT sprechen" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Während des Hörens schreiben (Teil Hören C1)" }, { time: "05:00", task: "Während des Hörens schreiben" }, { time: "06:00", task: "Während des Hörens schreiben" }, { time: "07:00", task: "Während des Hörens schreiben" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Zeitung und Artikeln lesen (Teil Lesen C1)" }, { time: "05:00", task: "Zeitung und Artikeln lesen" }, { time: "06:00", task: "Zeitung und Artikeln lesen" }, { time: "07:00", task: "Zeitung und Artikeln lesen" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Zeitung und Artikeln lesen (Teil Lesen C1)", "Zeitung und Artikeln lesen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Prüfung Zertifikat C1 (Schreiben)", "Gemüse und Obst"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Sprechen)", "Überblick Buch mit Test R"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Während des Hörens schreiben (C1)", "Während des Hörens schreiben", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Business plan und Artikel schreiben (C1)", "Business plan und Artikel schreiben", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Mit GPT sprechen und Gespräch schauen (C1)", "Mit GPT sprechen", "Mit GPT sprechen", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Mit GPT sprechen und Gespräch schauen", "Mit GPT sprechen", "Mit GPT sprechen", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Während des Hörens schreiben (C1)", "Während des Hörens schreiben", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Zeitung und Artikeln lesen (Teil Lesen C1)", "Zeitung und Artikeln lesen", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Wochenplanung"]
+            )
         },
         "11": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Zeitung und Artikel lesen (Teil Lesen C1)" }, { time: "05:00", task: "Zeitung und Artikel lesen" }, { time: "06:00", task: "Zeitung und Artikel lesen" }, { time: "07:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Analyse" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Während des Hörens schreiben (Teil Hören C1)" }, { time: "05:00", task: "Während des Hörens schreiben" }, { time: "06:00", task: "Während des Hörens schreiben" }, { time: "07:00", task: "Während des Hörens schreiben" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Analyse" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Mit GPT sprechen und Gespräch schauen (Teil Sprechen C1)" }, { time: "05:00", task: "Mit GPT sprechen" }, { time: "06:00", task: "Mit GPT sprechen" }, { time: "07:00", task: "Prüfung Zertifikat C1" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Businessplan und Artikel schreiben (Teil Schreiben C1)" }, { time: "05:00", task: "Businessplan und Artikel schreiben" }, { time: "06:00", task: "Businessplan und Artikel schreiben" }, { time: "07:00", task: "Prüfung Zertifikat C1" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Während des Hörens schreiben" }, { time: "05:00", task: "Während des Hörens schreiben" }, { time: "06:00", task: "Während des Hörens schreiben" }, { time: "07:00", task: "Während des Hörens schreiben" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Mit GPT sprechen und Gespräch schauen" }, { time: "05:00", task: "Mit GPT sprechen" }, { time: "06:00", task: "Mit GPT sprechen" }, { time: "07:00", task: "Mit GPT sprechen" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Deutsch (Wortschatz und Leiter)" }, { time: "04:00", task: "Deutsche Filme / Vorbereitung C1 Prüfung" }, { time: "05:00", task: "Deutsche Filme" }, { time: "06:00", task: "Deutsche Filme" }, { time: "07:00", task: "Forschen über Medikamente" }, { time: "08:00", task: "Forschen über Medikamente" }, { time: "09:00", task: "Forschen über Medikamente" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Zeitung und Artikel lesen (Teil Lesen C1)", "Zeitung und Artikel lesen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Prüfung Zertifikat C1 (Schreiben)", "Gemüse und Obst / Analyse"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Sprechen)", "Überblick Buch mit Test R"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Während des Hörens schreiben (C1)", "Während des Hörens schreiben", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst / Analyse"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Mit GPT sprechen und Gespräch schauen (C1)", "Mit GPT sprechen", "Mit GPT sprechen", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Businessplan und Artikel schreiben (C1)", "Businessplan und Artikel schreiben", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Während des Hörens schreiben", "Während des Hörens schreiben", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Mit GPT sprechen und Gespräch schauen", "Mit GPT sprechen", "Mit GPT sprechen", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Deutsche Filme / Vorbereitung C1 Prüfung", "Deutsche Filme", "Forschen über Medikamente", "Forschen über Medikamente", "Gemüse und Obst", "Deutsche Filme"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Wochenplanung"]
+            )
         },
         "12": {
-            "Samstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Zeitung und Artikel lesen (Teil Lesen C1)" }, { time: "05:00", task: "Zeitung und Artikel lesen" }, { time: "06:00", task: "Zeitung und Artikel lesen" }, { time: "07:00", task: "Prüfung Zertifikat C1 (Lesen, Hören, Schreiben, Sprechen)" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst / Analyse" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Sonntag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Während des Hörens schreiben (Teil Hören C1)" }, { time: "05:00", task: "Während des Hörens schreiben" }, { time: "06:00", task: "Während des Hörens schreiben" }, { time: "07:00", task: "Während des Hörens schreiben" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Montag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Mit GPT sprechen und Gespräch schauen" }, { time: "05:00", task: "Mit GPT sprechen" }, { time: "06:00", task: "Mit GPT sprechen" }, { time: "07:00", task: "Prüfung Zertifikat C1" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Dienstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Businessplan und Artikel schreiben" }, { time: "05:00", task: "Businessplan und Artikel schreiben" }, { time: "06:00", task: "Businessplan und Artikel schreiben" }, { time: "07:00", task: "Prüfung Zertifikat C1" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Mittwoch": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Während des Hörens schreiben" }, { time: "05:00", task: "Während des Hörens schreiben" }, { time: "06:00", task: "Während des Hörens schreiben" }, { time: "07:00", task: "Während des Hörens schreiben" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Donnerstag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Der Wortschatz und Leiter" }, { time: "04:00", task: "Mit GPT sprechen und Gespräch schauen" }, { time: "05:00", task: "Mit GPT sprechen" }, { time: "06:00", task: "Mit GPT sprechen" }, { time: "07:00", task: "Mit GPT sprechen" }, { time: "08:00", task: "Prüfung Zertifikat C1" }, { time: "09:00", task: "Prüfung Zertifikat C1" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ],
-            "Freitag": [
-                { time: "02:30", task: "Aufstehen / Zimmer aufräumen" }, { time: "02:40", task: "Frühstück (zwei Eier)" }, { time: "02:50", task: "Sport" }, { time: "03:00", task: "Deutsch (Wortschatz und Leiter)" }, { time: "04:00", task: "Deutsche Filme / Vorbereitung C1 Prüfung" }, { time: "05:00", task: "Deutsche Filme" }, { time: "06:00", task: "Deutsche Filme" }, { time: "07:00", task: "Businessplan überprüfen" }, { time: "08:00", task: "Businessplan überprüfen" }, { time: "09:00", task: "Businessplan überprüfen" }, { time: "10:00", task: "Gemüse und Obst" }, { time: "11:00", task: "Gemüse und Obst" }, { time: "12:00", task: "Überblick Buch mit Test R" }, { time: "13:00", task: "Musik" }, { time: "14:00", task: "Sport" }, { time: "15:00", task: "Deutsch" }, { time: "16:00", task: "Deutsch" }, { time: "17:00", task: "Deutsch" }, { time: "18:00", task: "Deutsch" }
-            ]
+            "Samstag": generateDaySchedule(
+                ["Zeitung und Artikel lesen (Teil Lesen C1)", "Zeitung und Artikel lesen", "Prüfung Zertifikat C1 (Lesen)", "Prüfung Zertifikat C1 (Hören)", "Prüfung Zertifikat C1 (Schreiben)", "Gemüse und Obst / Analyse"],
+                ["Musik", "Sport", "Prüfung Zertifikat C1 (Sprechen)", "Überblick Buch mit Test R"]
+            ),
+            "Sonntag": generateDaySchedule(
+                ["Während des Hörens schreiben (C1)", "Während des Hörens schreiben", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Montag": generateDaySchedule(
+                ["Mit GPT sprechen und Gespräch schauen", "Mit GPT sprechen", "Mit GPT sprechen", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Dienstag": generateDaySchedule(
+                ["Businessplan und Artikel schreiben", "Businessplan und Artikel schreiben", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Mittwoch": generateDaySchedule(
+                ["Während des Hörens schreiben", "Während des Hörens schreiben", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Donnerstag": generateDaySchedule(
+                ["Mit GPT sprechen und Gespräch schauen", "Mit GPT sprechen", "Mit GPT sprechen", "Prüfung Zertifikat C1", "Prüfung Zertifikat C1", "Gemüse und Obst"],
+                ["Musik", "Sport", "Deutsch Review", "Überblick Buch mit Test R"]
+            ),
+            "Freitag": generateDaySchedule(
+                ["Deutsche Filme / Vorbereitung C1 Prüfung", "Deutsche Filme", "Businessplan überprüfen", "Businessplan überprüfen", "Gemüse und Obst", "Deutsche Filme"],
+                ["Musik", "Sport", "Überblick Buch mit Test R", "Wochenplanung"]
+            )
         }
     };
 
@@ -487,7 +614,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const logs = JSON.parse(localStorage.getItem('azadipour_wasted_logs')) || [];
         let totalDebt = 0;
-        logs.forEach(log => { if (!log.compensated) totalDebt += (log.minutes * 600000000); }); // 1 Min = $600,000,000
+        logs.forEach(log => { if (!log.compensated) totalDebt += (log.minutes * 600000000); });
 
         debtValueEl.innerText = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(totalDebt);
         
