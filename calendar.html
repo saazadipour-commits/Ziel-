@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender | Dr. Sina Azadipour</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- FullCalendar CSS (Luxus-Theme-freundlich) -->
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css' rel='stylesheet' />
+    <script src="app.js" defer></script>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js' defer></script>
+</head>
+<body>
+    <div class="background-image"></div>
+
+    <header>
+        <div class="logo">
+            <h1>Dr. Sina Azadipour</h1>
+            <p>Herzchirurg | Managing Director</p>
+        </div>
+        <nav class="glass-nav">
+            <a href="index.html">Dashboard</a>
+            <a href="schedule.html">Wochenplan</a>
+            <a href="calendar.html" class="active">Kalender</a>
+            <a href="wasted.html">Zeitverlust</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="calendar-section glass-panel" style="padding: 30px; margin-top: 40px;">
+            <h2 class="section-title" style="text-align: left; margin-top: 0;">Strategischer Kalender</h2>
+            <p class="sub-text" style="text-align: left; margin-bottom: 30px;">
+                Wichtige Meilensteine (WHX, Charité) und Ihre persönliche Lernzeit im Überblick.
+            </p>
+            <div id="calendar"></div>
+        </section>
+
+        <!-- Modal zum Hinzufügen von Ereignissen -->
+        <div id="eventModal" class="modal" style="display: none;">
+            <div class="modal-content glass-panel">
+                <span class="close-modal">&times;</span>
+                <h3 id="modalTitle">Neues Ereignis hinzufügen</h3>
+                <form id="eventForm">
+                    <input type="hidden" id="eventId">
+                    <div class="input-group">
+                        <label for="eventTitle">Titel des Ereignisses</label>
+                        <input type="text" id="eventTitle" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="eventDate">Datum (YYYY-MM-DD)</label>
+                        <input type="date" id="eventDate" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="eventCategory">Kategorie</label>
+                        <select id="eventCategory">
+                            <option value="whx">WHX Messe</option>
+                            <option value="charite">Charité Deadline</option>
+                            <option value="business">Azadipour Business</option>
+                            <option value="personal">Persönlich</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="submit-btn">Ereignis speichern</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Legende -->
+    <div class="legend-container glass-panel" style="position: fixed; bottom: 20px; right: 20px; padding: 15px; z-index: 10; display: flex; gap: 15px; font-size: 0.8rem;">
+        <div><span style="color: #d4af37;">●</span> WHX / Charité</div>
+        <div><span style="color: #ffffff;">●</span> Business / Persönlich</div>
+        <div><span style="color: #00ff00;">●</span> Lernfortschritt</div>
+    </div>
+</body>
+</html>
