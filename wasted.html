@@ -16,11 +16,11 @@
             <p>Herzchirurg | Managing Director</p>
         </div>
         <nav class="glass-nav">
-    <a href="index.html">Dashboard</a>
-    <a href="schedule.html">Wochenplan</a>
-    <a href="calendar.html">Kalender</a>
-    <a href="wasted.html">Zeitverlust</a>
-</nav>
+            <a href="index.html">Dashboard</a>
+            <a href="schedule.html">Wochenplan</a>
+            <a href="calendar.html">Kalender</a>
+            <a href="wasted.html" class="active">Zeitverlust</a>
+        </nav>
     </header>
 
     <main>
@@ -37,8 +37,12 @@
                 <h3>Zeitverlust erfassen</h3>
                 <form id="wastedForm">
                     <div class="input-group">
-                        <label>Wie viele Minuten wurden verschwendet?</label>
-                        <input type="number" id="wastedMinutes" required min="1" placeholder="z.B. 30">
+                        <label>Von (Startzeit)</label>
+                        <input type="time" id="wastedStart" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Bis (Endzeit)</label>
+                        <input type="time" id="wastedEnd" required>
                     </div>
                     <div class="input-group">
                         <label>Warum? (Ursache)</label>
