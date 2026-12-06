@@ -429,3 +429,93 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
     text-decoration: line-through;
     color: #666;
 }
+
+/* =========================================
+   LUXURY DASHBOARD CHARTS
+   ========================================= */
+.chart-grid-luxury {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 30px;
+}
+
+.chart-container {
+    padding: 25px;
+    height: 380px;
+    position: relative;
+}
+
+.chart-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: #d4af37;
+    margin-bottom: 20px;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+/* =========================================
+   FULLCALENDAR CIRCULAR GLASS DAYS
+   ========================================= */
+/* Remove table borders */
+.fc-theme-standard td, .fc-theme-standard th {
+    border: none !important;
+}
+
+/* Style the day cells */
+.fc-daygrid-day-frame {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 20px;
+    margin: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.fc-daygrid-day-frame:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(212, 175, 55, 0.4);
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+}
+
+/* Make the day number a perfect glass circle */
+.fc-daygrid-day-top {
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.fc-daygrid-day-number {
+    background: rgba(15, 15, 15, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    transition: all 0.3s;
+    text-decoration: none !important;
+}
+
+/* Glow for Today */
+.fc-day-today .fc-daygrid-day-number {
+    background: rgba(212, 175, 55, 0.15) !important;
+    border-color: #d4af37;
+    color: #d4af37 !important;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+    font-weight: bold;
+}
+
+/* Style events inside the calendar */
+.fc-event {
+    border-radius: 8px;
+    margin: 2px 8px;
+    padding: 2px 5px;
+    font-size: 0.75rem;
+}
