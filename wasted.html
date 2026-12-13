@@ -26,16 +26,16 @@
     <main>
         <section class="hero glass-panel">
             <h2 class="section-title">Zeitverlust & Schulden</h2>
-            
+
             <div class="debt-box glass-inner">
                 <h4>Aktuelle Zeitschuld</h4>
-                <div id="debtValue" class="value-display danger">$0</div>
+                <div id="debtValue" class="value-display danger">0 €</div>
                 <p class="sub-text-small">Dieser Betrag muss durch harte Arbeit ausgeglichen werden.</p>
             </div>
 
             <div class="wasted-form-container glass-inner">
                 <h3>Zeitverlust erfassen</h3>
-                <form id="wastedForm">
+                <form id="wastedForm" novalidate>
                     <div class="input-group">
                         <label>Von (Startzeit)</label>
                         <input type="time" id="wastedStart" required>
@@ -59,9 +59,7 @@
 
         <section class="log-section glass-panel">
             <h3>Historie der Zeitverluste</h3>
-            <ul id="wastedList" class="wasted-list">
-                <!-- Dynamic List -->
-            </ul>
+            <ul id="wastedList" class="wasted-list"></ul>
         </section>
     </main>
 </body>
