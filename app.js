@@ -1,7 +1,8 @@
 /* =========================================
-   DR. SINA AZADIPOUR - CORE DASHBOARD LOGIC
-   VOLLSTÄNDIGE VERSION – Zeitverlust rechnet
-   VALUE: 10 Billion USD per second
+   DR. SINA AZADIPOUR – CORE DASHBOARD LOGIC
+   VOLLSTÄNDIGE VERSION – Wochen 1–12
+   Woche 1: mit Arbeit | Wochen 2–12: ohne Arbeit
+   VALUE: 10 Milliarden USD pro Sekunde
    ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -57,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (timeValueEl) { setInterval(updateTimeValue, 1000); updateTimeValue(); }
 
     /* =========================================================
-       3. Date Helpers (local, not UTC)
+       3. Date Helpers (lokal, nicht UTC)
        ========================================================= */
     function localDateStr(d) {
         const y   = d.getFullYear();
@@ -83,8 +84,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* =========================================================
        4. Schedule Generator
+          includeWork = true  -> "Arbeit an der Azadipour Company"
+          includeWork = false -> "Deutsch Vertiefung / Selbststudium"
        ========================================================= */
-    const generateDaySchedule = (morningTasks, afternoonTasks) => {
+    const generateDaySchedule = (morningTasks, afternoonTasks, includeWork = true) => {
         const routine = [];
         routine.push({ time: "05:30", task: "Aufstehen / Zimmer aufräumen", type: "routine" });
         routine.push({ time: "05:40", task: "Frühstück", type: "routine" });
@@ -94,7 +97,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const morningTimes = ["07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00"];
         for (let i = 0; i < 7; i++) {
             const taskText = morningTasks[i] || "Fokus Arbeit / Lesen";
-            const taskType = /(deutsch|prüfung|buch|lesen|schreiben|sprechen|hören)/i.test(taskText) ? "study" : "focus";
+            const taskType = /(deutsch|prüfung|buch|lesen|schreiben|sprechen|hören|c1|testdaf|dsh|lektion|wiederholung|grammatik|wortschatz|finale|simulation)/i.test(taskText)
+                ? "study" : "focus";
             routine.push({ time: morningTimes[i], task: taskText, type: taskType });
         }
 
@@ -104,14 +108,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const afternoonTimes = ["13:30", "14:00", "15:00", "16:00", "17:00"];
         for (let i = 0; i < 5; i++) {
             const taskText = afternoonTasks[i] || "Freie Zeit / Vertiefung";
-            const taskType = /(deutsch|prüfung|buch|lesen|schreiben|sprechen|hören)/i.test(taskText) ? "study" : "focus";
+            const taskType = /(deutsch|prüfung|buch|lesen|schreiben|sprechen|hören|c1|testdaf|dsh|lektion|wiederholung|grammatik|wortschatz|finale|simulation)/i.test(taskText)
+                ? "study" : "focus";
             routine.push({ time: afternoonTimes[i], task: taskText, type: taskType });
         }
 
         routine.push({ time: "18:00", task: "Abendessen", type: "routine" });
         routine.push({ time: "18:10", task: "Musik", type: "routine" });
         routine.push({ time: "18:20", task: "Sport", type: "sport" });
-        routine.push({ time: "18:30", task: "Arbeit an der Azadipour Company", type: "business" });
+
+        if (includeWork) {
+            routine.push({ time: "18:30", task: "Arbeit an der Azadipour Company", type: "business" });
+        } else {
+            routine.push({ time: "18:30", task: "Deutsch Vertiefung / Selbststudium", type: "study" });
+        }
         routine.push({ time: "19:50", task: "Tägliche Performance-Analyse & Zeitmanagement", type: "routine" });
         routine.push({ time: "20:00", task: "Deutsch Review (Sprache intensivieren)", type: "study" });
         routine.push({ time: "22:00", task: "Feierabend / Schlafen", type: "routine" });
@@ -119,33 +129,181 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     /* =========================================================
-       5. Schedule Data (weeks 2-12 can be added here)
+       5. Schedule Data – Woche 1 (mit Arbeit)
        ========================================================= */
     const defaultScheduleData = {
         "1": {
             "Samstag":     generateDaySchedule(
                 ["Das Buch B2 Lektion 1","Das Buch B2 Lektion 2","Das Buch B2 Lektion 3","Das Buch B2 Lektion 4","Teil Lesen C1","Gemüse und Obst","Pause"],
-                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Schreiben)","Entspannung"]),
+                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Schreiben)","Entspannung"], true),
             "Sonntag":     generateDaySchedule(
                 ["Das Buch B2 Lektion 5","Das Buch B2 Lektion 6","Das Buch B2 Lektion 7","Das Buch B2 Lektion 8","Teil Hören C1","Gemüse und Obst","Pause"],
-                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Lesen)","Entspannung"]),
+                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Lesen)","Entspannung"], true),
             "Montag":      generateDaySchedule(
                 ["Das Buch B2 Lektion 9","Das Buch B2 Lektion 10","Das Buch B2 Lektion 11","Das Buch B2 Lektion 12","Teil Schreiben C1","Gemüse und Obst","Pause"],
-                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Hören)","Entspannung"]),
+                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Hören)","Entspannung"], true),
             "Dienstag":    generateDaySchedule(
                 ["Das Buch B2 Lektion 1","Das Buch B2 Lektion 2","Das Buch B2 Lektion 3","Das Buch B2 Lektion 4","Teil Sprechen C1","Gemüse und Obst","Pause"],
-                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Sprechen)","Entspannung"]),
+                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Sprechen)","Entspannung"], true),
             "Mittwoch":    generateDaySchedule(
                 ["Das Buch B2 Lektion 5","Das Buch B2 Lektion 6","Das Buch B2 Lektion 7","Das Buch B2 Lektion 8","Teil Sprechen C1","Gemüse und Obst","Pause"],
-                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Grammatik)","Entspannung"]),
+                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Grammatik)","Entspannung"], true),
             "Donnerstag":  generateDaySchedule(
                 ["Das Buch B2 Lektion 9","Das Buch B2 Lektion 10","Das Buch B2 Lektion 11","Das Buch B2 Lektion 12","Teil Schreiben C1","Gemüse und Obst","Pause"],
-                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Wortschatz)","Entspannung"]),
+                ["Musik","Sport","Überblick Buch mit Test R","Deutsch (Wortschatz)","Entspannung"], true),
             "Freitag":     generateDaySchedule(
                 ["Deutscher Film (C1 Vorbereitung)","Deutscher Film","Deutscher Film","Forschen über Studienkollege","Gemüse und Obst","Überblick Buch mit Test R","Pause"],
-                ["Sport","Deutscher Film","Deutsch Review","Wochenplanung","Entspannung"])
+                ["Sport","Deutscher Film","Deutsch Review","Wochenplanung","Entspannung"], true)
         }
     };
+
+    /* =========================================================
+       5b. Helper für Wiederholungsmuster (Wochen 2–12)
+       ========================================================= */
+    const W = (level, lessons, skill) => generateDaySchedule(
+        [
+            `${level} Lektion ${lessons[0]}`,
+            `${level} Lektion ${lessons[1]}`,
+            `${level} Lektion ${lessons[2]}`,
+            `${level} Lektion ${lessons[3]}`,
+            `Teil ${skill}`,
+            "Gemüse und Obst",
+            "Pause"
+        ],
+        [
+            "Musik",
+            "Sport",
+            `Überblick ${level} mit Test R`,
+            `Deutsch (${skill})`,
+            "Entspannung"
+        ],
+        false  // WICHTIG: keine Arbeit in Wochen 2–12
+    );
+
+    const FILM_DAY = (topic) => generateDaySchedule(
+        [
+            `Deutscher Film (${topic})`,
+            "Deutscher Film",
+            "Deutscher Film",
+            `Recherche ${topic}`,
+            "Gemüse und Obst",
+            "Überblick Buch mit Test R",
+            "Pause"
+        ],
+        [
+            "Sport",
+            "Deutscher Film",
+            "Deutsch Review",
+            "Wochenplanung",
+            "Entspannung"
+        ],
+        false  // WICHTIG: keine Arbeit in Wochen 2–12
+    );
+
+    /* =========================================================
+       5c. Wochen 2–12 (ohne Arbeit)
+       ========================================================= */
+    Object.assign(defaultScheduleData, {
+        "2": {
+            "Samstag":    W("C1 Buch", [1,2,3,4], "Lesen"),
+            "Sonntag":    W("C1 Buch", [5,6,7,8], "Hören"),
+            "Montag":     W("C1 Buch", [9,10,11,12], "Schreiben"),
+            "Dienstag":   W("C1 Buch", [1,2,3,4], "Sprechen"),
+            "Mittwoch":   W("C1 Buch", [5,6,7,8], "Grammatik"),
+            "Donnerstag": W("C1 Buch", [9,10,11,12], "Wortschatz"),
+            "Freitag":    FILM_DAY("C1 Vorbereitung")
+        },
+        "3": {
+            "Samstag":    W("C1 Wiederholung", [1,2,3,4], "Lesen"),
+            "Sonntag":    W("C1 Wiederholung", [5,6,7,8], "Hören"),
+            "Montag":     W("C1 Wiederholung", [9,10,11,12], "Schreiben"),
+            "Dienstag":   W("C1 Wiederholung", [1,2,3,4], "Sprechen"),
+            "Mittwoch":   W("C1 Wiederholung", [5,6,7,8], "Grammatik"),
+            "Donnerstag": W("C1 Wiederholung", [9,10,11,12], "Wortschatz"),
+            "Freitag":    FILM_DAY("C1 Vertiefung")
+        },
+        "4": {
+            "Samstag":    W("TestDaF", [1,2,3,4], "Leseverstehen"),
+            "Sonntag":    W("TestDaF", [5,6,7,8], "Hörverstehen"),
+            "Montag":     W("TestDaF", [9,10,11,12], "Schriftlicher Ausdruck"),
+            "Dienstag":   W("TestDaF", [1,2,3,4], "Mündlicher Ausdruck"),
+            "Mittwoch":   W("TestDaF", [5,6,7,8], "Wortschatz"),
+            "Donnerstag": W("TestDaF", [9,10,11,12], "Grammatik"),
+            "Freitag":    FILM_DAY("TestDaF Vorbereitung")
+        },
+        "5": {
+            "Samstag":    W("TestDaF Intensiv", [1,2,3,4], "Leseverstehen"),
+            "Sonntag":    W("TestDaF Intensiv", [5,6,7,8], "Hörverstehen"),
+            "Montag":     W("TestDaF Intensiv", [9,10,11,12], "Schriftlicher Ausdruck"),
+            "Dienstag":   W("TestDaF Intensiv", [1,2,3,4], "Mündlicher Ausdruck"),
+            "Mittwoch":   W("TestDaF Intensiv", [5,6,7,8], "Wortschatz"),
+            "Donnerstag": W("TestDaF Intensiv", [9,10,11,12], "Grammatik"),
+            "Freitag":    FILM_DAY("TestDaF Simulation")
+        },
+        "6": {
+            "Samstag":    W("DSH", [1,2,3,4], "Leseverstehen"),
+            "Sonntag":    W("DSH", [5,6,7,8], "Hörverstehen"),
+            "Montag":     W("DSH", [9,10,11,12], "Textproduktion"),
+            "Dienstag":   W("DSH", [1,2,3,4], "Mündliche Prüfung"),
+            "Mittwoch":   W("DSH", [5,6,7,8], "Grammatik"),
+            "Donnerstag": W("DSH", [9,10,11,12], "Wortschatz"),
+            "Freitag":    FILM_DAY("DSH Vorbereitung")
+        },
+        "7": {
+            "Samstag":    W("DSH Simulation", [1,2,3,4], "Leseverstehen"),
+            "Sonntag":    W("DSH Simulation", [5,6,7,8], "Hörverstehen"),
+            "Montag":     W("DSH Simulation", [9,10,11,12], "Textproduktion"),
+            "Dienstag":   W("DSH Simulation", [1,2,3,4], "Mündliche Prüfung"),
+            "Mittwoch":   W("DSH Simulation", [5,6,7,8], "Grammatik"),
+            "Donnerstag": W("DSH Simulation", [9,10,11,12], "Wortschatz"),
+            "Freitag":    FILM_DAY("DSH Realprüfung")
+        },
+        "8": {
+            "Samstag":    W("TestDaF Simulation 1", [1,2,3,4], "Leseverstehen"),
+            "Sonntag":    W("TestDaF Simulation 1", [5,6,7,8], "Hörverstehen"),
+            "Montag":     W("TestDaF Simulation 1", [9,10,11,12], "Schriftlicher Ausdruck"),
+            "Dienstag":   W("TestDaF Simulation 1", [1,2,3,4], "Mündlicher Ausdruck"),
+            "Mittwoch":   W("TestDaF Simulation 1", [5,6,7,8], "Wortschatz"),
+            "Donnerstag": W("TestDaF Simulation 1", [9,10,11,12], "Grammatik"),
+            "Freitag":    FILM_DAY("TestDaF Simulation 1")
+        },
+        "9": {
+            "Samstag":    W("TestDaF Simulation 2", [1,2,3,4], "Leseverstehen"),
+            "Sonntag":    W("TestDaF Simulation 2", [5,6,7,8], "Hörverstehen"),
+            "Montag":     W("TestDaF Simulation 2", [9,10,11,12], "Schriftlicher Ausdruck"),
+            "Dienstag":   W("TestDaF Simulation 2", [1,2,3,4], "Mündlicher Ausdruck"),
+            "Mittwoch":   W("TestDaF Simulation 2", [5,6,7,8], "Wortschatz"),
+            "Donnerstag": W("TestDaF Simulation 2", [9,10,11,12], "Grammatik"),
+            "Freitag":    FILM_DAY("TestDaF Simulation 2")
+        },
+        "10": {
+            "Samstag":    W("Grammatik intensiv", [1,2,3,4], "Konjunktiv"),
+            "Sonntag":    W("Grammatik intensiv", [5,6,7,8], "Passiv"),
+            "Montag":     W("Grammatik intensiv", [9,10,11,12], "Satzbau"),
+            "Dienstag":   W("Grammatik intensiv", [1,2,3,4], "Präpositionen"),
+            "Mittwoch":   W("Grammatik intensiv", [5,6,7,8], "Adjektive"),
+            "Donnerstag": W("Grammatik intensiv", [9,10,11,12], "Zeiten"),
+            "Freitag":    FILM_DAY("Grammatik Review")
+        },
+        "11": {
+            "Samstag":    W("Wortschatz + Idiome", [1,2,3,4], "Redewendungen"),
+            "Sonntag":    W("Wortschatz + Idiome", [5,6,7,8], "Fachsprache"),
+            "Montag":     W("Wortschatz + Idiome", [9,10,11,12], "Synonyme"),
+            "Dienstag":   W("Wortschatz + Idiome", [1,2,3,4], "Kollokationen"),
+            "Mittwoch":   W("Wortschatz + Idiome", [5,6,7,8], "Wortfamilien"),
+            "Donnerstag": W("Wortschatz + Idiome", [9,10,11,12], "Fachvokabular"),
+            "Freitag":    FILM_DAY("Wortschatz Review")
+        },
+        "12": {
+            "Samstag":    W("Finale Prüfung", [1,2,3,4], "Leseverstehen"),
+            "Sonntag":    W("Finale Prüfung", [5,6,7,8], "Hörverstehen"),
+            "Montag":     W("Finale Prüfung", [9,10,11,12], "Schriftlicher Ausdruck"),
+            "Dienstag":   W("Finale Prüfung", [1,2,3,4], "Mündlicher Ausdruck"),
+            "Mittwoch":   W("Finale Prüfung", [5,6,7,8], "Wortschatz"),
+            "Donnerstag": W("Finale Prüfung", [9,10,11,12], "Grammatik"),
+            "Freitag":    FILM_DAY("Finale Prüfungsvorbereitung")
+        }
+    });
 
     /* =========================================================
        6. Charts
@@ -552,7 +710,6 @@ document.addEventListener("DOMContentLoaded", () => {
     /* =========================================================
        10. WASTED TIME & DEBT
        ========================================================= */
-
     function loadWastedEntries() {
         try {
             const raw = localStorage.getItem(CONFIG.STORAGE_WASTED);
