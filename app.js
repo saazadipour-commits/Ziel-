@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const morningTimes = ["07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00"];
         for (let i = 0; i < 7; i++) {
             const taskText = morningTasks[i] || "Fokus Arbeit / Lesen";
-            const taskType = /(deutsch|prüfung|buch|lesen|schreiben|sprechen|hören|c1|testdaf|dsh|lektion|wiederholung|grammatik|wortschatz|finale|simulation)/i.test(taskText)
+            const taskType = /(deutsch|prüfung|buch|lesen|schreiben|sprechen|hören|c1|testdaf|dsh|lektion|wiederholung|grammatik|wortschatz|finale|simulation|film|recherche)/i.test(taskText)
                 ? "study" : "focus";
             routine.push({ time: morningTimes[i], task: taskText, type: taskType });
         }
@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const afternoonTimes = ["13:30", "14:00", "15:00", "16:00", "17:00"];
         for (let i = 0; i < 5; i++) {
             const taskText = afternoonTasks[i] || "Freie Zeit / Vertiefung";
-            const taskType = /(deutsch|prüfung|buch|lesen|schreiben|sprechen|hören|c1|testdaf|dsh|lektion|wiederholung|grammatik|wortschatz|finale|simulation)/i.test(taskText)
+            const taskType = /(deutsch|prüfung|buch|lesen|schreiben|sprechen|hören|c1|testdaf|dsh|lektion|wiederholung|grammatik|wortschatz|finale|simulation|film|recherche)/i.test(taskText)
                 ? "study" : "focus";
             routine.push({ time: afternoonTimes[i], task: taskText, type: taskType });
         }
@@ -379,11 +379,25 @@ document.addEventListener("DOMContentLoaded", () => {
        7. Master Sync
        ========================================================= */
     function getSchedule() {
+        // Basis: alle 12 Wochen aus den Defaults
+        const merged = JSON.parse(JSON.stringify(defaultScheduleData));
+
+        // Falls gespeicherte Version existiert: nur vorhandene Wochen überschreiben
         const saved = localStorage.getItem(CONFIG.STORAGE_SCHEDULE);
         if (saved) {
-            try { return JSON.parse(saved); } catch (e) {}
+            try {
+                const parsed = JSON.parse(saved);
+                Object.keys(parsed).forEach(weekKey => {
+                    const savedWeek = parsed[weekKey];
+                    if (savedWeek && typeof savedWeek === 'object') {
+                        merged[weekKey] = savedWeek;
+                    }
+                });
+            } catch (e) {
+                console.warn('[Schedule] Gespeicherte Daten ungültig – Defaults werden verwendet.');
+            }
         }
-        return JSON.parse(JSON.stringify(defaultScheduleData));
+        return merged;
     }
 
     function updateAllSystems() {
