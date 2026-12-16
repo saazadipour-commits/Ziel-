@@ -124,16 +124,43 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
 
 .task-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
 .task-item:last-child { border-bottom: none; }
+
+/* --- 3-State Toggle Checkbox (div-basiert) --- */
 .task-checkbox {
     appearance: none; width: 20px; height: 20px; border: 1px solid #555; border-radius: 4px;
     margin-right: 15px; cursor: pointer; position: relative; transition: 0.3s; flex-shrink: 0;
+    background: transparent;
 }
-.task-checkbox:checked { background: var(--white); border-color: var(--white); }
-.task-checkbox:checked::after { content: '✓'; position: absolute; color: #000; font-size: 14px; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: bold; }
+
+/* State 0 = Ausstehend (Standard, siehe oben) */
+
+/* State 1 = Erledigt (Haken) */
+.task-checkbox[data-state="1"] { background: var(--white); border-color: var(--white); }
+.task-checkbox[data-state="1"]::after {
+    content: '✓'; position: absolute; color: #000; font-size: 14px;
+    top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: bold;
+}
+
+/* State 2 = Nicht erledigt (rotes X) */
+.task-checkbox[data-state="2"] { background: #ff4444; border-color: #ff4444; }
+.task-checkbox[data-state="2"]::after {
+    content: '✕'; position: absolute; color: #fff; font-size: 12px;
+    top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: bold;
+}
+
+/* Text-Styling je Zustand */
+.task-checkbox[data-state="2"] ~ .task-content .task-name {
+    text-decoration: line-through;
+    color: #ff4444;
+}
+.task-checkbox[data-state="1"] ~ .task-content .task-name {
+    text-decoration: line-through;
+    color: #666;
+}
+
 .task-content { flex-grow: 1; }
 .task-time { color: #888; font-size: 0.8rem; font-weight: 600; display: block; margin-bottom: 3px; }
 .task-name { font-size: 0.95rem; transition: 0.3s; }
-.task-checkbox:checked ~ .task-content .task-name { text-decoration: line-through; color: #666; }
 
 .edit-btn {
     background: transparent; border: none; color: #888; font-size: 1.2rem;
@@ -189,46 +216,33 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
     .intro-subtitle { font-size: 2rem; }
 }
 
-/* --- Luxury Scrollbar for Long Task Lists --- */
+/* --- Tageskarte: Scrollbar für lange Aufgabenlisten --- */
 .day-card {
-    max-height: 650px; /* حداکثر ارتفاع کارت */
-    overflow-y: auto; /* فعال کردن اسکرول عمودی */
+    max-height: 650px;            /* Maximale Höhe der Karte */
+    overflow-y: auto;             /* Vertikales Scrollen aktivieren */
     display: flex;
     flex-direction: column;
 }
 
-/* استایل دادن به اسکرول بار برای اینکه لاکچری باشد */
-.day-card::-webkit-scrollbar {
-    width: 6px;
-}
-
-.day-card::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 10px;
-}
-
-.day-card::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
-}
-
-.day-card::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.5);
-}
+/* Luxuriöse Scrollbar */
+.day-card::-webkit-scrollbar { width: 6px; }
+.day-card::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 10px; }
+.day-card::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+.day-card::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.5); }
 
 /* =========================================
-   LUXURY CALENDAR & LAMBORGHINI THEME
+   LUXUS-KALENDER & LAMBORGHINI-THEMA
    ========================================= */
 
-/* Lamborghini Background Override */
+/* Lamborghini Hintergrund */
 .bg-lambo {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: url('https://images.unsplash.com/photo-1614200187524-dc4b892acf16?q=80&w=2500&auto=format&fit=crop') no-repeat center center/cover;
-    filter: grayscale(100%) contrast(130%) brightness(15%); 
+    filter: grayscale(100%) contrast(130%) brightness(15%);
     z-index: -1;
 }
 
-/* Circular Progress Ring (Glassmorphism) */
+/* Kreisförmiger Fortschrittsring (Glassmorphism) */
 .circular-widget-container {
     display: flex;
     justify-content: center;
@@ -244,7 +258,7 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
     background: rgba(15, 15, 15, 0.6);
     backdrop-filter: blur(25px);
     -webkit-backdrop-filter: blur(25px);
-    border: 1px solid rgba(212, 175, 55, 0.3); /* Gold border */
+    border: 1px solid rgba(212, 175, 55, 0.3); /* Goldener Rand */
     box-shadow: 0 0 30px rgba(212, 175, 55, 0.1), inset 0 0 20px rgba(255,255,255,0.05);
     display: flex;
     justify-content: center;
@@ -292,7 +306,7 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
     letter-spacing: 2px;
 }
 
-/* FullCalendar Luxury Overrides */
+/* FullCalendar Luxus-Overrides */
 #calendar {
     background: rgba(10, 10, 10, 0.7);
     backdrop-filter: blur(20px);
@@ -366,19 +380,19 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
     color: #d4af37 !important;
 }
 
-/* Event Styling */
+/* Event-Styling */
 .fc-event {
-    border-radius: 6px;
-    padding: 3px 5px;
-    font-size: 0.8rem;
+    border-radius: 8px;
+    margin: 2px 8px;
+    padding: 2px 5px;
+    font-size: 0.75rem;
     font-weight: 600;
-    margin-top: 4px;
     border: none;
     box-shadow: 0 4px 10px rgba(0,0,0,0.5);
     backdrop-filter: blur(5px);
 }
 
-/* Modal Styling */
+/* Modal-Styling */
 .modal {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0, 0, 0, 0.8);
@@ -399,51 +413,14 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
 }
 .close-modal:hover { color: #ff4444; }
 
-/* --- 3-State Toggle Checkbox --- */
-.task-checkbox {
-    appearance: none; width: 20px; height: 20px; border: 1px solid #555; border-radius: 4px;
-    margin-right: 15px; cursor: pointer; position: relative; transition: 0.3s; flex-shrink: 0;
-    background: transparent;
-}
-
-/* State 1: Done (Checked) */
-.task-checkbox[data-state="1"] { background: var(--white); border-color: var(--white); }
-.task-checkbox[data-state="1"]::after { 
-    content: '✓'; position: absolute; color: #000; font-size: 14px; 
-    top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: bold; 
-}
-
-/* State 2: Not Done (Red Cross) */
-.task-checkbox[data-state="2"] { background: #ff4444; border-color: #ff4444; }
-.task-checkbox[data-state="2"]::after { 
-    content: '✕'; position: absolute; color: #fff; font-size: 12px; 
-    top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: bold; 
-}
-
-/* State 2 Text Styling */
-.task-checkbox[data-state="2"] ~ .task-content .task-name {
-    text-decoration: line-through;
-    color: #ff4444;
-}
-.task-checkbox[data-state="1"] ~ .task-content .task-name {
-    text-decoration: line-through;
-    color: #666;
-}
-
 /* =========================================
-   LUXURY DASHBOARD CHARTS
+   LUXUS-DASHBOARD-DIAGRAMME
    ========================================= */
 .chart-grid-luxury {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 30px;
     margin-top: 30px;
-}
-
-.chart-container {
-    padding: 25px;
-    height: 380px;
-    position: relative;
 }
 
 .chart-title {
@@ -456,14 +433,12 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
 }
 
 /* =========================================
-   FULLCALENDAR CIRCULAR GLASS DAYS
+   FULLCALENDAR: RUNDE GLAS-TAGE
    ========================================= */
-/* Remove table borders */
 .fc-theme-standard td, .fc-theme-standard th {
     border: none !important;
 }
 
-/* Style the day cells */
 .fc-daygrid-day-frame {
     background: rgba(255, 255, 255, 0.02);
     border-radius: 20px;
@@ -480,7 +455,6 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
     box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
 }
 
-/* Make the day number a perfect glass circle */
 .fc-daygrid-day-top {
     justify-content: center;
     margin-top: 15px;
@@ -503,19 +477,10 @@ main { padding: 40px 50px; max-width: 1400px; margin: 0 auto; }
     text-decoration: none !important;
 }
 
-/* Glow for Today */
 .fc-day-today .fc-daygrid-day-number {
     background: rgba(212, 175, 55, 0.15) !important;
     border-color: #d4af37;
     color: #d4af37 !important;
     box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
     font-weight: bold;
-}
-
-/* Style events inside the calendar */
-.fc-event {
-    border-radius: 8px;
-    margin: 2px 8px;
-    padding: 2px 5px;
-    font-size: 0.75rem;
 }
